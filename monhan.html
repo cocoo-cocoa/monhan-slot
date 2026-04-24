@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>モンスターハンターライズ</title>
+<style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    input  { touch-action: manipulation; }
+
+    :root {
+        --bg:   #06090f;
+        --card: #0d1520;
+        --bdr:  #1a2a3a;
+        --acc:  #2266bb;
+        --acc2: #44aadd;
+        --gold: #ffaa00;
+        --text: #d8e0f0;
+        --dim:  #4a6080;
+        --hi5:  #ff8866;
+        --hi6:  #ffaa00;
+    }
+
+    body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'Hiragino Kana', 'Noto Sans JP', sans-serif;
+        font-size: 0.88rem;
+        min-height: 100vh;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    .logo-wrap {
+        background: linear-gradient(135deg, #0a1a10 0%, #0d1520 100%);
+        border-bottom: 2px solid #2a5a2a;
+        padding: 14px 16px 10px;
+        text-align: center;
+    }
+    .logo {
+        font-size: clamp(0.72rem, 2.8vw, 1.55rem);
+        font-weight: 900;
+        letter-spacing: 0.12em;
+        color: var(--gold);
+        text-shadow: 0 0 18px #ff880066;
+    }
+    .logo-sub { font-size: 0.6rem; color: var(--dim); letter-spacing: 0.1em; margin-top: 2px; }
+
+    .main-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        padding: 10px;
+        max-width: 860px;
+        margin: 0 auto;
+    }
+
+    .card {
+        background: var(--card);
+        border: 1px solid var(--bdr);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    .full-col { grid-column: span 2; }
+
+    .card-header {
+        background: linear-gradient(90deg, #0f2030, #0d1520);
+        border-bottom: 1px solid var(--bdr);
+        padding: 8px 12px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+    .card-header h2 { font-size: 0.88rem; font-weight: 700; letter-spacing: 0.08em; }
+    .card-header .ico { color: var(--acc2); font-size: 1rem; }
+
+    .card-body { padding: 10px 12px 12px; }
+
+    .input-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px 12px;
+        margin-top: 6px;
+    }
+    .inp-section {
+        grid-column: span 2;
+        font-size: 0.67rem;
+        font-weight: 700;
+        color: var(--acc2);
+        letter-spacing: 0.06em;
+        border-top: 1px solid #1a2a3a;
+        padding-top: 8px;
+        margin-top: 2px;
+    }
+    .inp-section:first-child { border-top: none; padding-top: 0; margin-top: 0; }
+    .inp-item label {
+        display: block;
+        font-size: 0.72rem;
+        color: var(--dim);
+        margin-bottom: 4px;
+    }
+    .inp-item.span2 { grid-column: span 2; }
+    .inp-row {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .num-input {
+        background: #080f18;
+        border: 1px solid #253545;
+        border-radius: 5px;
+        color: var(--text);
+        font-size: 0.95rem;
+        text-align: center;
+        width: 56px;
+        height: 36px;
+        padding: 0 4px;
+    }
+    .num-input.lg { width: 70px; }
+    .num-input:focus { outline: none; border-color: var(--acc); }
+    .cbtn {
+        background: #152030;
+        border: 1px solid #253545;
+        border-radius: 5px;
+        color: var(--text);
+        cursor: pointer;
+        font-size: 1rem;
+        width: 34px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.15s;
+    }
+    .cbtn.wide { width: 48px; font-size: 0.72rem; }
+    .cbtn:active { background: #253545; }
+    .rate-hint {
+        font-size: 0.68rem;
+        color: var(--dim);
+        margin-top: 3px;
+        min-height: 1em;
+    }
+    .rate-hint em { color: var(--acc2); font-style: normal; }
+
+    .btn-reset {
+        display: block;
+        width: 100%;
+        margin-top: 12px;
+        padding: 7px;
+        background: #0f1e30;
+        border: 1px solid var(--bdr);
+        border-radius: 6px;
+        color: var(--dim);
+        cursor: pointer;
+        font-size: 0.78rem;
+        letter-spacing: 0.05em;
+        transition: background 0.15s;
+    }
+    .btn-reset:active { background: #152a40; }
+
+    /* ── 設定バー ── */
+    .stats-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .stat-chip {
+        background: #0a1520;
+        border: 1px solid var(--bdr);
+        border-radius: 6px;
+        padding: 5px 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        flex: 1;
+        min-width: 70px;
+    }
+    .stat-chip .sc-label { color: var(--dim); font-size: 0.62rem; }
+    .stat-chip .sc-val   { font-size: 0.92rem; font-weight: 700; color: var(--acc2); }
+
+    .setting-bars { display: flex; flex-direction: column; gap: 5px; }
+    .s-row { display: flex; align-items: center; gap: 6px; }
+    .s-lbl { font-size: 0.72rem; font-weight: 700; width: 34px; text-align: right; flex-shrink: 0; }
+    .s-lbl.hi5 { color: var(--hi5); }
+    .s-lbl.hi6 { color: var(--hi6); }
+    .bar-track { flex: 1; background: #0a1520; border-radius: 3px; height: 22px; overflow: hidden; position: relative; }
+    .bar-fill {
+        height: 100%;
+        border-radius: 3px;
+        display: flex;
+        align-items: center;
+        transition: width 0.3s ease;
+    }
+    .bar-fill.f1 { background: #2244aa; }
+    .bar-fill.f2 { background: #2266aa; }
+    .bar-fill.f3 { background: #228899; }
+    .bar-fill.f4 { background: #229966; }
+    .bar-fill.f5 { background: #cc6633; }
+    .bar-fill.f6 { background: #cc9900; }
+    .bar-pct { font-size: 0.65rem; font-weight: 700; color: #fff; padding-left: 5px; white-space: nowrap; }
+    .bar-pct-out { font-size: 0.65rem; font-weight: 700; color: var(--dim); width: 34px; flex-shrink: 0; }
+
+    .verdict {
+        font-size: 0.78rem;
+        padding: 8px 12px;
+        border-top: 1px solid var(--bdr);
+        color: var(--dim);
+        line-height: 1.5;
+    }
+    .v-best  { color: var(--gold); font-weight: 700; }
+    .v-high  { color: var(--hi5); font-weight: 700; font-size: 0.72rem; }
+    .v-badge { color: var(--hi6); font-weight: 700; font-size: 0.72rem; }
+    .v-pct   { color: var(--gold); }
+
+    /* ── 設定配分 ── */
+    .prior-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+    .prior-col  { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .prior-lbl  { font-size: 0.68rem; color: var(--dim); }
+    .prior-lbl.p5 { color: var(--hi5); }
+    .prior-lbl.p6 { color: var(--gold); }
+    .prior-row  { display: flex; align-items: center; gap: 2px; }
+    .prior-inp  { background: #080f18; border: 1px solid #253545; border-radius: 4px; color: var(--text); font-size: 0.82rem; text-align: center; width: 38px; height: 30px; }
+    .prior-pct  { font-size: 0.6rem; color: var(--acc2); min-height: 1em; }
+    .btn-prior-reset { background: #0f1e30; border: 1px solid var(--bdr); border-radius: 5px; color: var(--dim); cursor: pointer; font-size: 0.72rem; padding: 4px 10px; }
+
+    /* ── 設定示唆 ── */
+    .denial-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin-top: 4px;
+    }
+    .denial-sec {
+        grid-column: span 2;
+        font-size: 0.67rem;
+        font-weight: 700;
+        color: var(--acc2);
+        letter-spacing: 0.06em;
+        border-top: 1px solid #1a2a3a;
+        padding-top: 8px;
+        margin-top: 2px;
+    }
+    .denial-sec:first-child { border-top: none; padding-top: 0; margin-top: 0; }
+    .dbtn {
+        background: #0c1a28;
+        border: 1px solid #253545;
+        border-radius: 6px;
+        color: var(--text);
+        cursor: pointer;
+        padding: 7px 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        text-align: left;
+        transition: background 0.15s;
+        min-height: 44px;
+    }
+    .dbtn:active { background: #152030; }
+    .dbtn.active-deny { background: #1a1020; border-color: #884488; }
+    .dbtn-label { flex: 1; font-size: 0.71rem; color: var(--text); line-height: 1.35; text-align: left; }
+    .dbtn-badge {
+        font-size: 0.58rem;
+        font-weight: 700;
+        border-radius: 4px;
+        padding: 2px 5px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    .db-s1    { background: #1a3a6a; color: #88aaff; }
+    .db-silver{ background: #1a3a1a; color: #88cc88; }
+    .db-gold  { background: #3a2a00; color: #ffcc44; }
+    .db-momiji{ background: #3a1a00; color: #ff8844; }
+    .db-rainbow { background: #3a0a3a; color: #ff66ff; }
+    .db-c5up  { background: #3a1a00; color: #ff8844; }
+    .db-c6    { background: #3a0a3a; color: #ff66ff; }
+
+    /* ── だるま ── */
+    .daruma-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 6px; }
+    .daruma-col { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .daruma-lbl { font-size: 0.65rem; color: var(--dim); }
+    .daruma-row { display: flex; align-items: center; gap: 3px; }
+    .daruma-inp { background: #080f18; border: 1px solid #253545; border-radius: 4px; color: var(--text); font-size: 0.85rem; text-align: center; width: 40px; height: 32px; }
+
+    /* ── 参照テーブル ── */
+    .ref-table { width: 100%; border-collapse: collapse; font-size: 0.72rem; margin-top: 6px; }
+    .ref-table th, .ref-table td { border: 1px solid var(--bdr); padding: 4px 6px; text-align: center; }
+    .ref-table th { background: #0f1e30; color: var(--acc2); font-weight: 700; }
+    .ref-table td:first-child { text-align: left; color: var(--dim); }
+    .ref-table .s5 { color: var(--hi5); }
+    .ref-table .s6 { color: var(--hi6); }
+
+    /* ── ログ ── */
+    .log-box { font-size: 0.72rem; color: var(--dim); line-height: 1.9; }
+    .le-time { color: #2a4060; }
+    .le-hl   { color: var(--acc2); font-weight: 700; }
+    .le-gold { color: var(--gold); font-weight: 700; }
+
+    /* ── カムラポイント ── */
+    .kamura-history {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        min-height: 26px;
+        padding: 4px 6px;
+        background: #060c14;
+        border: 1px solid #1a2a3a;
+        border-radius: 6px;
+        margin-bottom: 8px;
+        align-items: center;
+    }
+    .kbadge {
+        font-size: 0.62rem;
+        font-weight: 700;
+        border-radius: 4px;
+        padding: 2px 6px;
+        background: #1a3355;
+        color: #88bbff;
+        cursor: default;
+    }
+    .kbadge.kA { background: #1a1a30; color: #8888ff; }
+    .kbadge.kB { background: #0a2a1a; color: #44cc88; }
+    .kbadge.kC { background: #2a1a00; color: #ffaa44; }
+    .kbadge.kD { background: #2a0a2a; color: #dd88ff; }
+    .kamura-no-data { font-size: 0.65rem; color: var(--dim); }
+    .kamura-btns {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        margin-bottom: 8px;
+    }
+    .kbtn {
+        padding: 10px 4px;
+        border-radius: 7px;
+        border: 1px solid #253545;
+        background: #0f1e30;
+        color: var(--text);
+        cursor: pointer;
+        font-size: 1.1rem;
+        font-weight: 700;
+        text-align: center;
+        transition: background 0.15s;
+        min-height: 56px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+    }
+    .kbtn:active { filter: brightness(1.3); }
+    .kbtn.kA { border-color: #8888ff; color: #8888ff; }
+    .kbtn.kB { border-color: #44cc88; color: #44cc88; }
+    .kbtn.kC { border-color: #ffaa44; color: #ffaa44; }
+    .kbtn.kD { border-color: #dd88ff; color: #dd88ff; }
+    .kbtn .kcnt { font-size: 0.6rem; font-weight: 400; opacity: 0.7; }
+    .kamura-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    .btn-kdel {
+        background: #1a0a0a;
+        border: 1px solid #442222;
+        border-radius: 6px;
+        color: #cc6666;
+        cursor: pointer;
+        font-size: 0.72rem;
+        padding: 5px 12px;
+        transition: background 0.15s;
+    }
+    .btn-kdel:active { background: #2a1010; }
+
+    /* ── クエストテーブル ── */
+    .qbadge {
+        font-size: 0.62rem;
+        font-weight: 700;
+        border-radius: 4px;
+        padding: 2px 6px;
+        cursor: default;
+    }
+    .qbadge.qA { background: #1a1a30; color: #8866ff; }
+    .qbadge.qB { background: #0a2a1a; color: #44cc88; }
+    .qbadge.qP { background: #2a1a00; color: #ffaa44; }
+    .qbadge.qT { background: #2a0020; color: #ff66cc; }
+    .quest-btns {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        margin-bottom: 8px;
+    }
+    .qbtn {
+        padding: 10px 4px;
+        border-radius: 7px;
+        border: 1px solid #253545;
+        background: #0f1e30;
+        cursor: pointer;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-align: center;
+        transition: background 0.15s;
+        min-height: 56px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        line-height: 1.3;
+    }
+    .qbtn:active { filter: brightness(1.3); }
+    .qbtn.qA { border-color: #8866ff; color: #8866ff; }
+    .qbtn.qB { border-color: #44cc88; color: #44cc88; }
+    .qbtn.qP { border-color: #ffaa44; color: #ffaa44; }
+    .qbtn.qT { border-color: #ff66cc; color: #ff66cc; }
+    .qbtn .qcnt { font-size: 0.6rem; font-weight: 400; opacity: 0.7; }
+
+    /* ── カウントのみカード（判別非使用） ── */
+    .card-ref {
+        background: #1a1508;
+        border: 1px solid #4a3810;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    .card-ref .card-header {
+        background: linear-gradient(90deg, #252010, #1a1508);
+        border-bottom: 1px solid #4a3810;
+    }
+    .card-ref .card-header .ico { color: #cc8844; }
+    .card-ref .card-header h2   { color: #cc9955; }
+    .ref-notice {
+        font-size: 0.68rem;
+        color: #ddaa66;
+        background: #221a08;
+        border: 1px solid #4a3810;
+        border-radius: 5px;
+        padding: 5px 10px;
+        margin-bottom: 10px;
+        line-height: 1.5;
+    }
+    .ref-section-title {
+        font-size: 0.67rem;
+        font-weight: 700;
+        color: #ddaa55;
+        letter-spacing: 0.06em;
+        border-top: 1px solid #4a3810;
+        padding-top: 8px;
+        margin-top: 4px;
+        margin-bottom: 6px;
+    }
+    .ref-section-title:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .ref-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        margin-bottom: 4px;
+    }
+    .ref-grid.col5 { grid-template-columns: repeat(5, 1fr); }
+    .ref-item { display: flex; flex-direction: column; gap: 3px; }
+    .ref-item-label {
+        font-size: 0.63rem;
+        color: #ccaa77;
+        line-height: 1.3;
+        text-align: center;
+        min-height: 2.4em;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .ref-item-val {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #ffdd88;
+        text-align: center;
+        padding: 4px 2px;
+        background: #110e04;
+        border: 1px solid #4a3810;
+        border-radius: 5px;
+    }
+    .ref-item-btns { display: flex; gap: 3px; }
+    .ref-item-btns .cbtn {
+        flex: 1;
+        height: 30px;
+        width: auto;
+        font-size: 0.9rem;
+        background: #201808;
+        border-color: #4a3810;
+        color: #ccaa77;
+    }
+    .ref-item-btns .cbtn:active { background: #302010; }
+
+    /* ── スマホ ── */
+    @media (max-width: 700px) {
+        .main-grid { grid-template-columns: 1fr; padding: 6px; gap: 7px; }
+        .full-col { grid-column: span 1; }
+        .input-grid { grid-template-columns: 1fr; }
+        .inp-section { grid-column: span 1; }
+        .inp-item.span2 { grid-column: span 1; }
+        .prior-grid { grid-template-columns: repeat(3, 1fr); }
+        .denial-grid { grid-template-columns: 1fr; }
+        .denial-sec { grid-column: span 1; }
+        .daruma-grid { grid-template-columns: repeat(3, 1fr); }
+        .kamura-btns { grid-template-columns: repeat(2, 1fr); }
+        .quest-btns  { grid-template-columns: repeat(2, 1fr); }
+        .ref-grid    { grid-template-columns: repeat(2, 1fr); }
+        .ref-grid.col5 { grid-template-columns: repeat(2, 1fr); }
+        .card-header { padding: 9px 12px; }
+        .card-header h2 { font-size: 0.9rem; }
+        .cbtn { width: 44px; height: 44px; }
+        .cbtn.wide { width: 58px; }
+        .num-input, .num-input.lg { font-size: 1rem; width: auto; flex: 1; min-width: 0; }
+    }
+</style>
+</head>
+<body>
+
+<div class="logo-wrap">
+    <div class="logo">モンスターハンターライズ</div>
+    <div class="logo-sub">設定判別ツール — ベイズ推定</div>
+</div>
+
+<div class="main-grid">
+
+    <!-- ── データ入力 ── -->
+    <div class="card full-col">
+        <div class="card-header">
+            <span class="ico">🗡</span>
+            <h2>データ入力</h2>
+        </div>
+        <div class="card-body">
+            <div class="input-grid">
+
+                <!-- ゲーム数 -->
+                <div class="inp-section">▸ ゲーム数</div>
+                <div class="inp-item span2">
+                    <label>総ゲーム数</label>
+                    <div class="inp-row">
+                        <button class="cbtn wide" onclick="adj('games',-100)">−100</button>
+                        <button class="cbtn" onclick="adj('games',-10)">−</button>
+                        <input type="number" class="num-input lg" id="v-games" value="0" min="0" oninput="calc()">
+                        <button class="cbtn" onclick="adj('games',+10)">＋</button>
+                        <button class="cbtn wide" onclick="adj('games',+100)">+100</button>
+                    </div>
+                </div>
+
+                <!-- AT直撃（弱レア役） -->
+                <div class="inp-section">▸ AT直撃（弱チャンス目/スイカ/弱チェリー）</div>
+                <div class="inp-item">
+                    <label>弱レア役回数（機会数）</label>
+                    <div class="inp-row">
+                        <button class="cbtn" onclick="adj('weak_n',-1)">−</button>
+                        <input type="number" class="num-input" id="v-weak_n" value="0" min="0" oninput="calc()">
+                        <button class="cbtn" onclick="adj('weak_n',+1)">＋</button>
+                    </div>
+                </div>
+                <div class="inp-item">
+                    <label>AT直撃当選回数</label>
+                    <div class="inp-row">
+                        <button class="cbtn" onclick="adj('weak_k',-1)">−</button>
+                        <input type="number" class="num-input" id="v-weak_k" value="0" min="0" oninput="calc()">
+                        <button class="cbtn" onclick="adj('weak_k',+1)">＋</button>
+                    </div>
+                    <div class="rate-hint" id="rh-weak"></div>
+                </div>
+
+                <!-- AT直撃（強レア役） -->
+                <div class="inp-section">▸ AT直撃（強チェリー/強チャンス目）</div>
+                <div class="inp-item">
+                    <label>強レア役回数（機会数）</label>
+                    <div class="inp-row">
+                        <button class="cbtn" onclick="adj('strong_n',-1)">−</button>
+                        <input type="number" class="num-input" id="v-strong_n" value="0" min="0" oninput="calc()">
+                        <button class="cbtn" onclick="adj('strong_n',+1)">＋</button>
+                    </div>
+                </div>
+                <div class="inp-item">
+                    <label>AT直撃当選回数</label>
+                    <div class="inp-row">
+                        <button class="cbtn" onclick="adj('strong_k',-1)">−</button>
+                        <input type="number" class="num-input" id="v-strong_k" value="0" min="0" oninput="calc()">
+                        <button class="cbtn" onclick="adj('strong_k',+1)">＋</button>
+                    </div>
+                    <div class="rate-hint" id="rh-strong"></div>
+                </div>
+
+                <!-- ライズゾーン（通常時） -->
+                <div class="inp-section">▸ 弱レア役 → ライズゾーン当選（通常時）</div>
+                <div class="inp-item">
+                    <label>弱レア役回数・通常時（機会数）</label>
+                    <div class="inp-row">
+                        <button class="cbtn" onclick="adj('rz_n',-1)">−</button>
+                        <input type="number" class="num-input" id="v-rz_n" value="0" min="0" oninput="calc()">
+                        <button class="cbtn" onclick="adj('rz_n',+1)">＋</button>
+                    </div>
+                </div>
+                <div class="inp-item">
+                    <label>ライズゾーン当選回数</label>
+                    <div class="inp-row">
+                        <button class="cbtn" onclick="adj('rz_k',-1)">−</button>
+                        <input type="number" class="num-input" id="v-rz_k" value="0" min="0" oninput="calc()">
+                        <button class="cbtn" onclick="adj('rz_k',+1)">＋</button>
+                    </div>
+                    <div class="rate-hint" id="rh-rz"></div>
+                </div>
+
+                <!-- ライズゾーン（高確時） -->
+                <div class="inp-section">▸ 弱レア役 → ライズゾーン当選（高確時）</div>
+                <div class="inp-item">
+                    <label>弱レア役回数・高確時（機会数）</label>
+                    <div class="inp-row">
+                        <button class="cbtn" onclick="adj('rzh_n',-1)">−</button>
+                        <input type="number" class="num-input" id="v-rzh_n" value="0" min="0" oninput="calc()">
+                        <button class="cbtn" onclick="adj('rzh_n',+1)">＋</button>
+                    </div>
+                </div>
+                <div class="inp-item">
+                    <label>ライズゾーン当選回数</label>
+                    <div class="inp-row">
+                        <button class="cbtn" onclick="adj('rzh_k',-1)">−</button>
+                        <input type="number" class="num-input" id="v-rzh_k" value="0" min="0" oninput="calc()">
+                        <button class="cbtn" onclick="adj('rzh_k',+1)">＋</button>
+                    </div>
+                    <div class="rate-hint" id="rh-rzh"></div>
+                </div>
+
+                <!-- 3枚ベル -->
+                <div class="inp-section">▸ 3枚ベル → 高確移行</div>
+                <div class="inp-item">
+                    <label>3枚ベル回数（機会数）</label>
+                    <div class="inp-row">
+                        <button class="cbtn" onclick="adj('bell_n',-1)">−</button>
+                        <input type="number" class="num-input" id="v-bell_n" value="0" min="0" oninput="calc()">
+                        <button class="cbtn" onclick="adj('bell_n',+1)">＋</button>
+                    </div>
+                </div>
+                <div class="inp-item">
+                    <label>高確移行回数</label>
+                    <div class="inp-row">
+                        <button class="cbtn" onclick="adj('bell_k',-1)">−</button>
+                        <input type="number" class="num-input" id="v-bell_k" value="0" min="0" oninput="calc()">
+                        <button class="cbtn" onclick="adj('bell_k',+1)">＋</button>
+                    </div>
+                    <div class="rate-hint" id="rh-bell"></div>
+                </div>
+
+            </div>
+            <button class="btn-reset" onclick="resetAll()">↺ データリセット</button>
+        </div>
+    </div>
+
+    <!-- ── アイルーだるま落とし ── -->
+    <div class="card full-col">
+        <div class="card-header">
+            <span class="ico">🎯</span>
+            <h2>アイルーだるま落とし（規定リプレイ回数）</h2>
+        </div>
+        <div class="card-body">
+            <div style="font-size:0.68rem;color:var(--dim);margin-bottom:6px">各規定回数が選択された回数を入力してください</div>
+            <div class="daruma-grid">
+                <div class="daruma-col">
+                    <div class="daruma-lbl">40回</div>
+                    <div class="daruma-row">
+                        <button class="cbtn" onclick="adj('d40',-1)" style="width:28px;height:28px;font-size:0.8rem">−</button>
+                        <input type="number" class="daruma-inp" id="v-d40" value="0" min="0" oninput="calc()">
+                        <button class="cbtn" onclick="adj('d40',+1)" style="width:28px;height:28px;font-size:0.8rem">＋</button>
+                    </div>
+                </div>
+                <div class="daruma-col">
+                    <div class="daruma-lbl">80回</div>
+                    <div class="daruma-row">
+                        <button class="cbtn" onclick="adj('d80',-1)" style="width:28px;height:28px;font-size:0.8rem">−</button>
+                        <input type="number" class="daruma-inp" id="v-d80" value="0" min="0" oninput="calc()">
+                        <button class="cbtn" onclick="adj('d80',+1)" style="width:28px;height:28px;font-size:0.8rem">＋</button>
+                    </div>
+                </div>
+                <div class="daruma-col">
+                    <div class="daruma-lbl">120回</div>
+                    <div class="daruma-row">
+                        <button class="cbtn" onclick="adj('d120',-1)" style="width:28px;height:28px;font-size:0.8rem">−</button>
+                        <input type="number" class="daruma-inp" id="v-d120" value="0" min="0" oninput="calc()">
+                        <button class="cbtn" onclick="adj('d120',+1)" style="width:28px;height:28px;font-size:0.8rem">＋</button>
+                    </div>
+                </div>
+                <div class="daruma-col">
+                    <div class="daruma-lbl">160回</div>
+                    <div class="daruma-row">
+                        <button class="cbtn" onclick="adj('d160',-1)" style="width:28px;height:28px;font-size:0.8rem">−</button>
+                        <input type="number" class="daruma-inp" id="v-d160" value="0" min="0" oninput="calc()">
+                        <button class="cbtn" onclick="adj('d160',+1)" style="width:28px;height:28px;font-size:0.8rem">＋</button>
+                    </div>
+                </div>
+                <div class="daruma-col">
+                    <div class="daruma-lbl">200回</div>
+                    <div class="daruma-row">
+                        <button class="cbtn" onclick="adj('d200',-1)" style="width:28px;height:28px;font-size:0.8rem">−</button>
+                        <input type="number" class="daruma-inp" id="v-d200" value="0" min="0" oninput="calc()">
+                        <button class="cbtn" onclick="adj('d200',+1)" style="width:28px;height:28px;font-size:0.8rem">＋</button>
+                    </div>
+                </div>
+            </div>
+            <div class="rate-hint" id="rh-daruma" style="margin-top:6px"></div>
+        </div>
+    </div>
+
+    <!-- ── カムラポイント ── -->
+    <div class="card full-col">
+        <div class="card-header">
+            <span class="ico">🔥</span>
+            <h2>カムラポイント（AT当選ポイント）</h2>
+        </div>
+        <div class="card-body">
+            <div style="font-size:0.68rem;color:var(--dim);margin-bottom:6px">モード移行を記録してください。連続した入力のペアから移行率で設定判別します（2件目以降から有効）</div>
+            <div class="kamura-history" id="kamuraHistory">
+                <span class="kamura-no-data">（まだ入力なし）</span>
+            </div>
+            <div class="kamura-btns">
+                <button class="kbtn kA" onclick="addKamura('A')">モードA<span class="kcnt" id="kcA">0回</span></button>
+                <button class="kbtn kB" onclick="addKamura('B')">モードB<span class="kcnt" id="kcB">0回</span></button>
+                <button class="kbtn kC" onclick="addKamura('C')">モードC<span class="kcnt" id="kcC">0回</span></button>
+                <button class="kbtn kD" onclick="addKamura('D')">モードD<span class="kcnt" id="kcD">0回</span></button>
+            </div>
+            <div class="kamura-footer">
+                <div style="font-size:0.72rem;color:var(--dim)">合計 <strong id="kamuraTotalCnt" style="color:var(--acc2)">0</strong> 回</div>
+                <button class="btn-kdel" onclick="deleteLastKamura()">↩ 直近1件削除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── クエストテーブル ── -->
+    <div class="card full-col">
+        <div class="card-header">
+            <span class="ico">📜</span>
+            <h2>クエストテーブル</h2>
+        </div>
+        <div class="card-body">
+            <div style="font-size:0.68rem;color:var(--dim);margin-bottom:6px">滞在テーブルを順番に記録してください。連続ペアの移行率で設定判別します（2件目以降から有効）</div>
+            <div class="kamura-history" id="questHistory">
+                <span class="kamura-no-data">（まだ入力なし）</span>
+            </div>
+            <div class="quest-btns">
+                <button class="qbtn qA" onclick="addQuest('A')">テーブルA<span class="qcnt" id="qcA">0回</span></button>
+                <button class="qbtn qB" onclick="addQuest('B')">テーブルB<span class="qcnt" id="qcB">0回</span></button>
+                <button class="qbtn qP" onclick="addQuest('P')">天国準備<span class="qcnt" id="qcP">0回</span></button>
+                <button class="qbtn qT" onclick="addQuest('T')">天国<span class="qcnt" id="qcT">0回</span></button>
+            </div>
+            <div class="kamura-footer">
+                <div style="font-size:0.72rem;color:var(--dim)">合計 <strong id="questTotalCnt" style="color:var(--acc2)">0</strong> 回</div>
+                <button class="btn-kdel" onclick="deleteLastQuest()">↩ 直近1件削除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── 設定示唆・設定否定 ── -->
+    <div class="card full-col">
+        <div class="card-header">
+            <span class="ico">🔍</span>
+            <h2>設定示唆・設定否定</h2>
+        </div>
+        <div class="card-body">
+            <div class="denial-grid">
+
+                <div class="denial-sec">▸ エンタトロフィー</div>
+                <button class="dbtn" id="db-trophy_bronze" onclick="toggleDeny('trophy_bronze')">
+                    <span class="dbtn-label">銅トロフィー</span>
+                    <span class="dbtn-badge db-s1">設定1否定</span>
+                </button>
+                <button class="dbtn" id="db-trophy_silver" onclick="toggleDeny('trophy_silver')">
+                    <span class="dbtn-label">銀トロフィー</span>
+                    <span class="dbtn-badge db-silver">1〜2否定</span>
+                </button>
+                <button class="dbtn" id="db-trophy_gold" onclick="toggleDeny('trophy_gold')">
+                    <span class="dbtn-label">金トロフィー</span>
+                    <span class="dbtn-badge db-gold">1〜3否定</span>
+                </button>
+                <button class="dbtn" id="db-trophy_momiji" onclick="toggleDeny('trophy_momiji')">
+                    <span class="dbtn-label">紅葉トロフィー</span>
+                    <span class="dbtn-badge db-momiji">1〜4否定</span>
+                </button>
+                <button class="dbtn" id="db-trophy_rainbow" onclick="toggleDeny('trophy_rainbow')">
+                    <span class="dbtn-label">虹トロフィー</span>
+                    <span class="dbtn-badge db-rainbow">1〜5否定</span>
+                </button>
+                <div></div>
+
+                <div class="denial-sec">▸ ボーナス終了画面</div>
+                <button class="dbtn" id="db-end_5up" onclick="toggleDeny('end_5up')">
+                    <span class="dbtn-label">全員集合（コングラチュレーション）</span>
+                    <span class="dbtn-badge db-c5up">1〜4否定</span>
+                </button>
+                <button class="dbtn" id="db-end_6" onclick="toggleDeny('end_6')">
+                    <span class="dbtn-label">ヒノエ&ミノト&エンタライオン</span>
+                    <span class="dbtn-badge db-c6">1〜5否定</span>
+                </button>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ── カウントのみ（判別非使用） ── -->
+    <div class="card-ref full-col">
+        <div class="card-header">
+            <span class="ico">📷</span>
+            <h2>画面カウント</h2>
+        </div>
+        <div class="card-body">
+            <div class="ref-notice">⚠ 出現率が非公開のため設定判別には使用されません。記録用カウンターです。</div>
+
+            <div class="ref-section-title">▸ ボーナス開始画面</div>
+            <div class="ref-grid">
+                <div class="ref-item">
+                    <div class="ref-item-label">奇数示唆<br>（男性）</div>
+                    <div class="ref-item-val" id="disp-bs_odd">0</div>
+                    <div class="ref-item-btns">
+                        <button class="cbtn" onclick="adjRef('bs_odd',-1)">−</button>
+                        <button class="cbtn" onclick="adjRef('bs_odd',+1)">＋</button>
+                    </div>
+                </div>
+                <div class="ref-item">
+                    <div class="ref-item-label">偶数示唆<br>（女性）</div>
+                    <div class="ref-item-val" id="disp-bs_even">0</div>
+                    <div class="ref-item-btns">
+                        <button class="cbtn" onclick="adjRef('bs_even',-1)">−</button>
+                        <button class="cbtn" onclick="adjRef('bs_even',+1)">＋</button>
+                    </div>
+                </div>
+                <div class="ref-item">
+                    <div class="ref-item-label">YOU</div>
+                    <div class="ref-item-val" id="disp-bs_you">0</div>
+                    <div class="ref-item-btns">
+                        <button class="cbtn" onclick="adjRef('bs_you',-1)">−</button>
+                        <button class="cbtn" onclick="adjRef('bs_you',+1)">＋</button>
+                    </div>
+                </div>
+                <div class="ref-item">
+                    <div class="ref-item-label">3人</div>
+                    <div class="ref-item-val" id="disp-bs_trio">0</div>
+                    <div class="ref-item-btns">
+                        <button class="cbtn" onclick="adjRef('bs_trio',-1)">−</button>
+                        <button class="cbtn" onclick="adjRef('bs_trio',+1)">＋</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ref-section-title">▸ AT終了画面</div>
+            <div class="ref-grid col5">
+                <div class="ref-item">
+                    <div class="ref-item-label">奇数示唆<br>（男性）</div>
+                    <div class="ref-item-val" id="disp-ae_odd">0</div>
+                    <div class="ref-item-btns">
+                        <button class="cbtn" onclick="adjRef('ae_odd',-1)">−</button>
+                        <button class="cbtn" onclick="adjRef('ae_odd',+1)">＋</button>
+                    </div>
+                </div>
+                <div class="ref-item">
+                    <div class="ref-item-label">偶数示唆<br>（女性）</div>
+                    <div class="ref-item-val" id="disp-ae_even">0</div>
+                    <div class="ref-item-btns">
+                        <button class="cbtn" onclick="adjRef('ae_even',-1)">−</button>
+                        <button class="cbtn" onclick="adjRef('ae_even',+1)">＋</button>
+                    </div>
+                </div>
+                <div class="ref-item">
+                    <div class="ref-item-label">つばき</div>
+                    <div class="ref-item-val" id="disp-ae_tsubaki">0</div>
+                    <div class="ref-item-btns">
+                        <button class="cbtn" onclick="adjRef('ae_tsubaki',-1)">−</button>
+                        <button class="cbtn" onclick="adjRef('ae_tsubaki',+1)">＋</button>
+                    </div>
+                </div>
+                <div class="ref-item">
+                    <div class="ref-item-label">YOU</div>
+                    <div class="ref-item-val" id="disp-ae_you">0</div>
+                    <div class="ref-item-btns">
+                        <button class="cbtn" onclick="adjRef('ae_you',-1)">−</button>
+                        <button class="cbtn" onclick="adjRef('ae_you',+1)">＋</button>
+                    </div>
+                </div>
+                <div class="ref-item">
+                    <div class="ref-item-label">Lara＆<br>ミランダ＆隊長</div>
+                    <div class="ref-item-val" id="disp-ae_lara">0</div>
+                    <div class="ref-item-btns">
+                        <button class="cbtn" onclick="adjRef('ae_lara',-1)">−</button>
+                        <button class="cbtn" onclick="adjRef('ae_lara',+1)">＋</button>
+                    </div>
+                </div>
+                <div class="ref-item">
+                    <div class="ref-item-label">イオリ＆<br>ヨモギ</div>
+                    <div class="ref-item-val" id="disp-ae_iori">0</div>
+                    <div class="ref-item-btns">
+                        <button class="cbtn" onclick="adjRef('ae_iori',-1)">−</button>
+                        <button class="cbtn" onclick="adjRef('ae_iori',+1)">＋</button>
+                    </div>
+                </div>
+                <div class="ref-item">
+                    <div class="ref-item-label">ウツシ＆<br>フゲン</div>
+                    <div class="ref-item-val" id="disp-ae_utsu">0</div>
+                    <div class="ref-item-btns">
+                        <button class="cbtn" onclick="adjRef('ae_utsu',-1)">−</button>
+                        <button class="cbtn" onclick="adjRef('ae_utsu',+1)">＋</button>
+                    </div>
+                </div>
+                <div class="ref-item">
+                    <div class="ref-item-label">全員集合</div>
+                    <div class="ref-item-val" id="disp-ae_all">0</div>
+                    <div class="ref-item-btns">
+                        <button class="cbtn" onclick="adjRef('ae_all',-1)">−</button>
+                        <button class="cbtn" onclick="adjRef('ae_all',+1)">＋</button>
+                    </div>
+                </div>
+                <div class="ref-item">
+                    <div class="ref-item-label">エンタ<br>ライオン</div>
+                    <div class="ref-item-val" id="disp-ae_lion">0</div>
+                    <div class="ref-item-btns">
+                        <button class="cbtn" onclick="adjRef('ae_lion',-1)">−</button>
+                        <button class="cbtn" onclick="adjRef('ae_lion',+1)">＋</button>
+                    </div>
+                </div>
+                <div class="ref-item">
+                    <div class="ref-item-label">天国示唆</div>
+                    <div class="ref-item-val" id="disp-ae_heaven">0</div>
+                    <div class="ref-item-btns">
+                        <button class="cbtn" onclick="adjRef('ae_heaven',-1)">−</button>
+                        <button class="cbtn" onclick="adjRef('ae_heaven',+1)">＋</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── 設定判別結果 ── -->
+    <div class="card full-col">
+        <div class="card-header">
+            <span class="ico">⚔</span>
+            <h2>設定判別結果</h2>
+        </div>
+        <div class="card-body">
+            <div class="stats-row">
+                <div class="stat-chip">
+                    <span class="sc-label">弱直撃率</span>
+                    <span class="sc-val" id="st-weak">—</span>
+                </div>
+                <div class="stat-chip">
+                    <span class="sc-label">強直撃率</span>
+                    <span class="sc-val" id="st-strong">—</span>
+                </div>
+                <div class="stat-chip">
+                    <span class="sc-label">推定出玉率</span>
+                    <span class="sc-val" id="st-payout">—</span>
+                </div>
+            </div>
+            <div class="setting-bars" id="settingBars"></div>
+        </div>
+        <div class="verdict" id="verdict">データを入力すると判別が開始されます</div>
+    </div>
+
+    <!-- ── 設定配分 ── -->
+    <div class="card full-col">
+        <div class="card-header">
+            <span class="ico">⚖</span>
+            <h2>設定配分（投入割合）</h2>
+        </div>
+        <div class="card-body">
+            <div class="prior-grid">
+                <div class="prior-col">
+                    <span class="prior-lbl">設定1</span>
+                    <div class="prior-row">
+                        <input type="number" class="prior-inp" id="p1" value="10" min="0" max="99" oninput="calc()">
+                        <span style="font-size:0.7rem;color:var(--dim)">%</span>
+                    </div>
+                    <span class="prior-pct" id="pp1"></span>
+                </div>
+                <div class="prior-col">
+                    <span class="prior-lbl">設定2</span>
+                    <div class="prior-row">
+                        <input type="number" class="prior-inp" id="p2" value="10" min="0" max="99" oninput="calc()">
+                        <span style="font-size:0.7rem;color:var(--dim)">%</span>
+                    </div>
+                    <span class="prior-pct" id="pp2"></span>
+                </div>
+                <div class="prior-col">
+                    <span class="prior-lbl">設定3</span>
+                    <div class="prior-row">
+                        <input type="number" class="prior-inp" id="p3" value="10" min="0" max="99" oninput="calc()">
+                        <span style="font-size:0.7rem;color:var(--dim)">%</span>
+                    </div>
+                    <span class="prior-pct" id="pp3"></span>
+                </div>
+                <div class="prior-col">
+                    <span class="prior-lbl">設定4</span>
+                    <div class="prior-row">
+                        <input type="number" class="prior-inp" id="p4" value="10" min="0" max="99" oninput="calc()">
+                        <span style="font-size:0.7rem;color:var(--dim)">%</span>
+                    </div>
+                    <span class="prior-pct" id="pp4"></span>
+                </div>
+                <div class="prior-col">
+                    <span class="prior-lbl p5">設定5</span>
+                    <div class="prior-row">
+                        <input type="number" class="prior-inp" id="p5" value="10" min="0" max="99" oninput="calc()">
+                        <span style="font-size:0.7rem;color:var(--dim)">%</span>
+                    </div>
+                    <span class="prior-pct" id="pp5"></span>
+                </div>
+                <div class="prior-col">
+                    <span class="prior-lbl p6">設定6</span>
+                    <div class="prior-row">
+                        <input type="number" class="prior-inp" id="p6" value="10" min="0" max="99" oninput="calc()">
+                        <span style="font-size:0.7rem;color:var(--dim)">%</span>
+                    </div>
+                    <span class="prior-pct" id="pp6"></span>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;flex-wrap:wrap;gap:8px;">
+                <div style="font-size:0.82rem;color:var(--dim);">
+                    全台平均出玉率: <strong id="avg-payout" style="font-size:1.0rem;color:var(--text);">—</strong>
+                    <span style="font-size:0.63rem;color:#2a3d55;margin-left:6px;">出典: chonborista.com</span>
+                </div>
+                <button class="btn-prior-reset" onclick="resetPrior()">均等リセット</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── 参照テーブル ── -->
+    <div class="card full-col">
+        <div class="card-header">
+            <span class="ico">📋</span>
+            <h2>設定別確率参考値</h2>
+        </div>
+        <div class="card-body">
+            <table class="ref-table">
+                <tr>
+                    <th>項目</th><th>設定1</th><th>設定2</th><th>設定3</th><th>設定4</th><th class="s5">設定5</th><th class="s6">設定6</th>
+                </tr>
+                <tr><td>弱レア直撃</td><td>0.031%</td><td>0.046%</td><td>0.076%</td><td>0.098%</td><td class="s5">0.146%</td><td class="s6">0.195%</td></tr>
+                <tr><td>強レア直撃</td><td>1.56%</td><td>3.13%</td><td>3.91%</td><td>4.69%</td><td class="s5">5.47%</td><td class="s6">6.25%</td></tr>
+                <tr><td>RZ当選・通常</td><td>25.0%</td><td>25.4%</td><td>28.1%</td><td>30.5%</td><td class="s5">34.4%</td><td class="s6">35.2%</td></tr>
+                <tr><td>RZ当選・高確</td><td>55.1%</td><td>55.5%</td><td>56.3%</td><td>57.4%</td><td class="s5">59.4%</td><td class="s6">60.2%</td></tr>
+                <tr><td>ベル高確移行</td><td>6.25%</td><td>6.64%</td><td>7.03%</td><td>7.81%</td><td class="s5">8.59%</td><td class="s6">9.38%</td></tr>
+                <tr><td>機械割</td><td>97.9%</td><td>98.8%</td><td>100.3%</td><td>105.4%</td><td class="s5">110.1%</td><td class="s6">114.3%</td></tr>
+            </table>
+            <div style="margin-top:8px;font-size:0.65rem;color:var(--dim)">
+                だるま落とし振り分け: 40回[12.5/13.3/15.6/19.5/21.9/22.7%] 80回[12.5/13.3/15.6/19.5/21.9/22.7%] 120回[25.0/24.2/21.9/20.3/19.5/18.8%] 160回[25.0/24.6/23.4/20.3/18.4/18.0%] 200回[25.0/24.6/23.4/20.3/18.4/18.0%]
+            </div>
+        </div>
+    </div>
+
+    <!-- ── 判別ログ ── -->
+    <div class="card full-col">
+        <div class="card-header">
+            <span class="ico">📝</span>
+            <h2>判別ログ</h2>
+        </div>
+        <div class="card-body">
+            <div class="log-box" id="logBox">（ログなし）</div>
+        </div>
+    </div>
+
+</div><!-- /main-grid -->
+
+<script>
+// ── DATA ─────────────────────────────────────────────────
+// 出典: chonborista.com / 1geki.jp
+const FEATURES = [
+    {key:'weak',   type:'pct',  nKey:'weak_n',   kKey:'weak_k',  prob:{1:0.00031, 2:0.00046, 3:0.00076, 4:0.00098, 5:0.00146, 6:0.00195}},
+    {key:'strong', type:'pct',  nKey:'strong_n', kKey:'strong_k',prob:{1:0.0156, 2:0.0313, 3:0.0391, 4:0.0469, 5:0.0547, 6:0.0625}},
+    {key:'rz',     type:'pct',  nKey:'rz_n',     kKey:'rz_k',    prob:{1:0.250, 2:0.254, 3:0.281, 4:0.305, 5:0.344, 6:0.352}},
+    {key:'rzh',    type:'pct',  nKey:'rzh_n',    kKey:'rzh_k',   prob:{1:0.551, 2:0.555, 3:0.563, 4:0.574, 5:0.594, 6:0.602}},
+    {key:'bell',   type:'pct',  nKey:'bell_n',   kKey:'bell_k',  prob:{1:0.0625, 2:0.0664, 3:0.0703, 4:0.0781, 5:0.0859, 6:0.0938}},
+];
+
+const DARUMA_PROB = {
+    d40:  {1:0.125, 2:0.133, 3:0.156, 4:0.195, 5:0.219, 6:0.227},
+    d80:  {1:0.125, 2:0.133, 3:0.156, 4:0.195, 5:0.219, 6:0.227},
+    d120: {1:0.250, 2:0.242, 3:0.219, 4:0.203, 5:0.195, 6:0.188},
+    d160: {1:0.250, 2:0.246, 3:0.234, 4:0.203, 5:0.184, 6:0.180},
+    d200: {1:0.250, 2:0.246, 3:0.234, 4:0.203, 5:0.184, 6:0.180},
+};
+
+// カムラポイント モード移行率テーブル（出典: chonborista.com）
+// MODE_TRANS[from][to][setting] = 移行確率
+const MODE_TRANS = {
+    A: {
+        A: {1:0.500, 2:0.489, 3:0.477, 4:0.406, 5:0.359, 6:0.343},
+        B: {1:0.406, 2:0.406, 3:0.406, 4:0.406, 5:0.406, 6:0.406},
+        C: {1:0.063, 2:0.070, 3:0.078, 4:0.141, 5:0.180, 6:0.188},
+        D: {1:0.031, 2:0.035, 3:0.039, 4:0.047, 5:0.055, 6:0.063},
+    },
+    B: {
+        A: {1:0,     2:0,     3:0,     4:0,     5:0,     6:0    },
+        B: {1:0.500, 2:0.496, 3:0.492, 4:0.477, 5:0.445, 6:0.438},
+        C: {1:0.437, 2:0.438, 3:0.438, 4:0.438, 5:0.438, 6:0.438},
+        D: {1:0.063, 2:0.066, 3:0.070, 4:0.085, 5:0.117, 6:0.125},
+    },
+    C: {
+        A: {1:0, 2:0, 3:0, 4:0, 5:0, 6:0},
+        B: {1:0, 2:0, 3:0, 4:0, 5:0, 6:0},
+        C: {1:0, 2:0, 3:0, 4:0, 5:0, 6:0},
+        D: {1:1, 2:1, 3:1, 4:1, 5:1, 6:1},
+    },
+    D: {
+        A: {1:0.500, 2:0.465, 3:0.430, 4:0.359, 5:0.320, 6:0.304},
+        B: {1:0.344, 2:0.344, 3:0.344, 4:0.344, 5:0.344, 6:0.344},
+        C: {1:0.031, 2:0.035, 3:0.039, 4:0.047, 5:0.055, 6:0.063},
+        D: {1:0.125, 2:0.156, 3:0.187, 4:0.250, 5:0.281, 6:0.289},
+    },
+};
+
+// クエストテーブル移行率（出典: chonborista.com）
+// キー: A=テーブルA, B=テーブルB, P=天国準備, T=天国
+const QUEST_TRANS = {
+    A: {
+        A: {1:0.500, 2:0.489, 3:0.477, 4:0.340, 5:0.274, 6:0.250},
+        B: {1:0.227, 2:0.229, 3:0.234, 4:0.238, 5:0.242, 6:0.250},
+        P: {1:0.070, 2:0.074, 3:0.078, 4:0.188, 5:0.242, 6:0.250},
+        T: {1:0.203, 2:0.208, 3:0.211, 4:0.234, 5:0.242, 6:0.250},
+    },
+    B: {
+        A: {1:0,     2:0,     3:0,     4:0,     5:0,     6:0    },
+        B: {1:0.500, 2:0.492, 3:0.484, 4:0.390, 5:0.352, 6:0.336},
+        P: {1:0.250, 2:0.254, 3:0.258, 4:0.305, 5:0.324, 6:0.332},
+        T: {1:0.250, 2:0.254, 3:0.258, 4:0.305, 5:0.324, 6:0.332},
+    },
+    P: {
+        A: {1:0, 2:0, 3:0, 4:0, 5:0, 6:0},
+        B: {1:0, 2:0, 3:0, 4:0, 5:0, 6:0},
+        P: {1:0.250, 2:0.246, 3:0.242, 4:0.223, 5:0.207, 6:0.190},
+        T: {1:0.750, 2:0.754, 3:0.758, 4:0.777, 5:0.793, 6:0.810},
+    },
+    T: {
+        A: {1:0.500, 2:0.492, 3:0.484, 4:0.368, 5:0.317, 6:0.301},
+        B: {1:0.063, 2:0.067, 3:0.071, 4:0.094, 5:0.118, 6:0.125},
+        P: {1:0.063, 2:0.067, 3:0.071, 4:0.164, 5:0.191, 6:0.200},
+        T: {1:0.374, 2:0.374, 3:0.374, 4:0.374, 5:0.374, 6:0.374},
+    },
+};
+
+const PAYOUT_RATE = {1:97.9, 2:98.8, 3:100.3, 4:105.4, 5:110.1, 6:114.3};
+
+const DENIAL_MAP = {
+    'trophy_bronze':  [1],
+    'trophy_silver':  [1,2],
+    'trophy_gold':    [1,2,3],
+    'trophy_momiji':  [1,2,3,4],
+    'trophy_rainbow': [1,2,3,4,5],
+    'end_5up':        [1,2,3,4],
+    'end_6':          [1,2,3,4,5],
+};
+
+const ALL_KEYS = [
+    'games',
+    'weak_n','weak_k','strong_n','strong_k',
+    'rz_n','rz_k','rzh_n','rzh_k',
+    'bell_n','bell_k',
+    'd40','d80','d120','d160','d200',
+];
+
+const deniedSet = new Set();
+let logEntries = [];
+let kamuraHistory = [];
+let questHistory = [];
+
+// ── MATH ─────────────────────────────────────────────────
+function logBinomPMF(n, k, p) {
+    if (n <= 0 || k < 0 || k > n) return 0;
+    if (p <= 0) return k === 0 ? 0 : -Infinity;
+    if (p >= 1) return k === n ? 0 : -Infinity;
+    let lc = 0;
+    for (let i = 0; i < k; i++) lc += Math.log(n - i) - Math.log(i + 1);
+    return lc + k * Math.log(p) + (n - k) * Math.log(1 - p);
+}
+
+function softmax(logP) {
+    const maxL = Math.max(...logP);
+    if (!isFinite(maxL)) return logP.map(() => 1/6);
+    const ex = logP.map(l => isFinite(l) ? Math.exp(l - maxL) : 0);
+    const s  = ex.reduce((a,b) => a+b, 0);
+    return s > 0 ? ex.map(v => v / s) : ex.map(() => 1/6);
+}
+
+// ── HELPERS ──────────────────────────────────────────────
+function gv(id) { return parseFloat(document.getElementById('v-' + id)?.value) || 0; }
+
+function adj(key, delta) {
+    const el = document.getElementById('v-' + key);
+    if (!el) return;
+    el.value = Math.max(0, (parseFloat(el.value) || 0) + delta);
+    calc();
+}
+
+const refCounts = {
+    bs_odd:0, bs_even:0, bs_you:0, bs_trio:0,
+    ae_odd:0, ae_even:0, ae_tsubaki:0, ae_you:0, ae_lara:0,
+    ae_iori:0, ae_utsu:0, ae_all:0, ae_lion:0, ae_heaven:0,
+};
+
+function adjRef(key, delta) {
+    refCounts[key] = Math.max(0, refCounts[key] + delta);
+    const el = document.getElementById('disp-' + key);
+    if (el) el.textContent = refCounts[key];
+}
+
+// ── HINTS ────────────────────────────────────────────────
+function updateHints() {
+    function rateHint(id, n, k) {
+        const el = document.getElementById('rh-' + id);
+        if (!el) return;
+        if (n <= 0 || k <= 0) { el.innerHTML = ''; return; }
+        const r = n / k;
+        el.innerHTML = `実績: <em>1/${r < 10000 ? r.toFixed(1) : Math.round(r)}</em>`;
+    }
+    function pctHint(id, n, k) {
+        const el = document.getElementById('rh-' + id);
+        if (!el) return;
+        if (n <= 0 || k <= 0) { el.innerHTML = ''; return; }
+        el.innerHTML = `実績: <em>${(k/n*100).toFixed(2)}%</em>`;
+    }
+
+    pctHint('weak',    gv('weak_n'),   gv('weak_k'));
+    pctHint('strong',  gv('strong_n'), gv('strong_k'));
+    pctHint('rz',      gv('rz_n'),     gv('rz_k'));
+    pctHint('rzh',     gv('rzh_n'),    gv('rzh_k'));
+    pctHint('bell',    gv('bell_n'),   gv('bell_k'));
+
+    const darumaKeys = ['d40','d80','d120','d160','d200'];
+    const total = darumaKeys.reduce((s,k) => s + gv(k), 0);
+    const rhD = document.getElementById('rh-daruma');
+    if (rhD) {
+        if (total > 0) {
+            const parts = darumaKeys.map(k => {
+                const v = gv(k);
+                return v > 0 ? `${k.replace('d','')}回: ${(v/total*100).toFixed(0)}%` : null;
+            }).filter(Boolean);
+            rhD.innerHTML = `合計 ${Math.round(total)}回 / <em>${parts.join(' ')}</em>`;
+        } else {
+            rhD.innerHTML = '';
+        }
+    }
+}
+
+// ── PRIOR PCT ────────────────────────────────────────────
+function updatePriorPct() {
+    const raw   = [1,2,3,4,5,6].map(s => parseFloat(document.getElementById('p'+s)?.value) || 0);
+    const total = raw.reduce((a,b) => a+b, 0);
+    const wpay  = total > 0 ? [1,2,3,4,5,6].reduce((s,s_) => s + (raw[s_-1]/total) * PAYOUT_RATE[s_], 0) : 0;
+    [1,2,3,4,5,6].forEach(s => {
+        const el = document.getElementById('pp'+s);
+        if (el) el.textContent = total > 0 ? (raw[s-1]/total*100).toFixed(1)+'%' : '';
+    });
+    const ap = document.getElementById('avg-payout');
+    if (ap) ap.textContent = total > 0 ? wpay.toFixed(1)+'%' : '—';
+}
+
+// ── STATS ────────────────────────────────────────────────
+function updateStats(probs) {
+    const weak_n = gv('weak_n'), weak_k = gv('weak_k');
+    const str_n  = gv('strong_n'), str_k = gv('strong_k');
+
+    const el = id => document.getElementById(id);
+    el('st-weak')   && (el('st-weak').textContent   = weak_n > 0 && weak_k > 0 ? `${(weak_k/weak_n*100).toFixed(2)}%` : '—');
+    el('st-strong') && (el('st-strong').textContent = str_n > 0 && str_k > 0   ? `${(str_k/str_n*100).toFixed(2)}%`  : '—');
+
+    const wpay = [1,2,3,4,5,6].reduce((s,s_) => s + probs[s_-1] * PAYOUT_RATE[s_], 0);
+    el('st-payout') && (el('st-payout').textContent = isFinite(wpay) ? `${wpay.toFixed(1)}%` : '—');
+}
+
+// ── BARS ─────────────────────────────────────────────────
+function renderBars(probs) {
+    const cont = document.getElementById('settingBars');
+    cont.innerHTML = '';
+    const max = Math.max(...probs);
+    for (let s = 1; s <= 6; s++) {
+        const p    = probs[s-1];
+        const pct  = (p * 100).toFixed(1);
+        const barW = max > 0 ? (p / max * 100).toFixed(1) : 0;
+        const lblCls = s === 6 ? 'hi6' : s === 5 ? 'hi5' : '';
+        const row = document.createElement('div');
+        row.className = 's-row';
+        row.innerHTML = `
+            <span class="s-lbl ${lblCls}">設定${s}</span>
+            <div class="bar-track">
+                <div class="bar-fill f${s}" style="width:${barW}%">
+                    ${barW > 16 ? `<span class="bar-pct">${pct}%</span>` : ''}
+                </div>
+            </div>
+            <span class="bar-pct-out">${barW <= 16 ? pct+'%' : ''}</span>`;
+        cont.appendChild(row);
+    }
+}
+
+// ── VERDICT ──────────────────────────────────────────────
+function renderVerdict(probs) {
+    const el = document.getElementById('verdict');
+    const viable = probs.map((p,i) => ({s:i+1,p})).filter(x => x.p > 0.001);
+    if (viable.length === 0) { el.innerHTML = '全設定否定（入力を確認してください）'; return; }
+    const best    = viable.reduce((a,b) => a.p > b.p ? a : b);
+    const high456 = [4,5,6].reduce((s,v) => s + probs[v-1], 0);
+    const high56  = [5,6].reduce((s,v) => s + probs[v-1], 0);
+    let html = `最有力: <span class="v-best">設定${best.s}</span> (${(best.p*100).toFixed(1)}%)`;
+    if (high456 >= 0.6) html += ` &nbsp;<span class="v-high">4↑ <span class="v-pct">${(high456*100).toFixed(0)}%</span></span>`;
+    if (high56  >= 0.4) html += ` &nbsp;<span class="v-badge">高設定期待 ${(high56*100).toFixed(0)}%</span>`;
+    el.innerHTML = html;
+}
+
+// ── LOG ──────────────────────────────────────────────────
+function appendLog(probs) {
+    const g = gv('games');
+    if (g <= 0) return;
+    const best = probs.map((p,i) => ({s:i+1,p})).reduce((a,b) => a.p>b.p?a:b);
+    const now  = new Date();
+    const ts   = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+    const cls  = best.s >= 5 ? 'le-gold' : 'le-hl';
+    logEntries.unshift(`<span class="le-time">[${ts}]</span> ${g}G &nbsp;→&nbsp; <span class="${cls}">設定${best.s}</span> (${(best.p*100).toFixed(1)}%)`);
+    if (logEntries.length > 20) logEntries.pop();
+    const box = document.getElementById('logBox');
+    if (box) box.innerHTML = logEntries.join('<br>');
+}
+
+// ── KAMURA ───────────────────────────────────────────────
+function addKamura(pt) {
+    kamuraHistory.push(pt);
+    updateKamuraDisplay();
+    calc();
+}
+
+function deleteLastKamura() {
+    if (kamuraHistory.length === 0) return;
+    kamuraHistory.pop();
+    updateKamuraDisplay();
+    calc();
+}
+
+function updateKamuraDisplay() {
+    const hist = document.getElementById('kamuraHistory');
+    const counts = {A:0, B:0, C:0, D:0};
+    kamuraHistory.forEach(m => counts[m]++);
+
+    if (kamuraHistory.length === 0) {
+        hist.innerHTML = '<span class="kamura-no-data">（まだ入力なし）</span>';
+    } else {
+        const show = kamuraHistory.slice(-40);
+        hist.innerHTML = (kamuraHistory.length > 40 ? '<span class="kamura-no-data">…</span> ' : '') +
+            show.map(m => `<span class="kbadge k${m}">${m}</span>`).join('');
+    }
+
+    ['A','B','C','D'].forEach(m => {
+        const el = document.getElementById('kc' + m);
+        if (el) el.textContent = counts[m] + '回';
+    });
+
+    const total = document.getElementById('kamuraTotalCnt');
+    if (total) total.textContent = kamuraHistory.length;
+}
+
+// ── QUEST TABLE ──────────────────────────────────────────
+const QUEST_LABEL = {A:'A', B:'B', P:'準', T:'天'};
+
+function addQuest(mode) {
+    questHistory.push(mode);
+    updateQuestDisplay();
+    calc();
+}
+
+function deleteLastQuest() {
+    if (questHistory.length === 0) return;
+    questHistory.pop();
+    updateQuestDisplay();
+    calc();
+}
+
+function updateQuestDisplay() {
+    const hist = document.getElementById('questHistory');
+    const counts = {A:0, B:0, P:0, T:0};
+    questHistory.forEach(m => counts[m]++);
+
+    if (questHistory.length === 0) {
+        hist.innerHTML = '<span class="kamura-no-data">（まだ入力なし）</span>';
+    } else {
+        const show = questHistory.slice(-40);
+        hist.innerHTML = (questHistory.length > 40 ? '<span class="kamura-no-data">…</span> ' : '') +
+            show.map(m => `<span class="qbadge q${m}">${QUEST_LABEL[m]}</span>`).join('');
+    }
+
+    ['A','B','P','T'].forEach(m => {
+        const el = document.getElementById('qc' + m);
+        if (el) el.textContent = counts[m] + '回';
+    });
+
+    const total = document.getElementById('questTotalCnt');
+    if (total) total.textContent = questHistory.length;
+}
+
+// ── DENY ─────────────────────────────────────────────────
+function toggleDeny(key) {
+    const btn = document.getElementById('db-' + key);
+    if (deniedSet.has(key)) {
+        deniedSet.delete(key);
+        btn?.classList.remove('active-deny');
+    } else {
+        deniedSet.add(key);
+        btn?.classList.add('active-deny');
+    }
+    calc();
+}
+
+// ── RESET ────────────────────────────────────────────────
+function resetAll() {
+    ALL_KEYS.forEach(k => { const el = document.getElementById('v-' + k); if (el) el.value = 0; });
+    deniedSet.clear();
+    document.querySelectorAll('.dbtn').forEach(b => b.classList.remove('active-deny'));
+    Object.keys(refCounts).forEach(k => {
+        refCounts[k] = 0;
+        const el = document.getElementById('disp-' + k);
+        if (el) el.textContent = 0;
+    });
+    kamuraHistory = [];
+    updateKamuraDisplay();
+    questHistory = [];
+    updateQuestDisplay();
+    logEntries = [];
+    const box = document.getElementById('logBox');
+    if (box) box.innerHTML = '（ログなし）';
+    calc();
+}
+
+function resetPrior() {
+    [1,2,3,4,5,6].forEach(s => { const el = document.getElementById('p'+s); if (el) el.value = 10; });
+    calc();
+}
+
+// ── MAIN CALC ────────────────────────────────────────────
+function calc() {
+    updateHints();
+    updatePriorPct();
+
+    const logP = new Array(6).fill(0);
+
+    // 通常フィーチャー（二項分布）
+    for (const f of FEATURES) {
+        const n = gv(f.nKey);
+        const k = gv(f.kKey);
+        if (n <= 0) continue;
+        for (let s = 1; s <= 6; s++) {
+            if (!isFinite(logP[s-1])) continue;
+            const p = f.type === 'rate' ? 1 / f.prob[s] : f.prob[s];
+            logP[s-1] += logBinomPMF(Math.round(n), Math.round(k), p);
+        }
+    }
+
+    // アイルーだるま落とし（多項分布）
+    const darumaKeys = ['d40','d80','d120','d160','d200'];
+    const darumaCounts = darumaKeys.map(k => Math.round(gv(k)));
+    if (darumaCounts.reduce((a,b) => a+b, 0) > 0) {
+        for (let s = 1; s <= 6; s++) {
+            if (!isFinite(logP[s-1])) continue;
+            for (let i = 0; i < darumaKeys.length; i++) {
+                const cnt = darumaCounts[i];
+                if (cnt <= 0) continue;
+                const p = DARUMA_PROB[darumaKeys[i]][s];
+                logP[s-1] += p > 0 ? cnt * Math.log(p) : -Infinity;
+            }
+        }
+    }
+
+    // クエストテーブル（連続ペアの移行確率）
+    for (let i = 1; i < questHistory.length; i++) {
+        const from = questHistory[i - 1];
+        const to   = questHistory[i];
+        for (let s = 1; s <= 6; s++) {
+            if (!isFinite(logP[s-1])) continue;
+            const p = QUEST_TRANS[from][to][s];
+            logP[s-1] += p > 0 ? Math.log(p) : -Infinity;
+        }
+    }
+
+    // カムラポイント（連続モードペアごとの移行確率）
+    for (let i = 1; i < kamuraHistory.length; i++) {
+        const from = kamuraHistory[i - 1];
+        const to   = kamuraHistory[i];
+        for (let s = 1; s <= 6; s++) {
+            if (!isFinite(logP[s-1])) continue;
+            const p = MODE_TRANS[from][to][s];
+            logP[s-1] += p > 0 ? Math.log(p) : -Infinity;
+        }
+    }
+
+    // 事前確率（設定配分）
+    const rawPriors  = [1,2,3,4,5,6].map(s => parseFloat(document.getElementById('p'+s)?.value) || 0);
+    const totalPrior = rawPriors.reduce((a,b) => a+b, 0);
+    if (totalPrior > 0) {
+        for (let s = 1; s <= 6; s++) {
+            const pr = rawPriors[s-1] / totalPrior;
+            logP[s-1] = pr > 0 ? logP[s-1] + Math.log(pr) : -Infinity;
+        }
+    }
+
+    // 設定否定
+    for (const key of deniedSet) {
+        for (const s of (DENIAL_MAP[key] || [])) logP[s-1] = -Infinity;
+    }
+
+    const probs = softmax(logP);
+    renderBars(probs);
+    renderVerdict(probs);
+    updateStats(probs);
+    appendLog(probs);
+}
+
+calc();
+</script>
+</body>
+</html>
